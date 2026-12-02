@@ -1,0 +1,11 @@
+
+{
+  "name": "com.arcadelx.kiosk-calories-panel",
+  "version": "1.0.3",
+  "displayName": "Kiosk Calories Panel",
+  "description": "Reusable Calories Panel for kiosk projects.",
+  "unity": "2022.3",
+  "author": {
+    "name": "ArcadeLX"
+  }
+}

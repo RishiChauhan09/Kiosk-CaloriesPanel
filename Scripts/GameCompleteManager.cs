@@ -4,9 +4,11 @@ using UnityEngine;
 public class GameCompleteManager : MonoBehaviour
 {
     [SerializeField] GameCompletePanel gameCompletePanel;
+    [SerializeField] FinalCalorieReceiver finalCalorie;
 
     public void ShowGameCompletePanel(GameCompleteData gameCompleteData)
     {
+        gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
         gameCompletePanel.Show(gameCompleteData);
         gameObject.SetActive(true);
     }

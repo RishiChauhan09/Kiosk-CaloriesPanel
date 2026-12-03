@@ -1,3 +1,4 @@
+using ArcadeLX.CaloriesPanel;
 using PaymentManagement;
 using UnityEngine;
 
@@ -6,8 +7,17 @@ public class GameCompleteManager : MonoBehaviour
     [SerializeField] GameCompletePanel gameCompletePanel;
     [SerializeField] FinalCalorieReceiver finalCalorie;
 
+    [SerializeField] private MonoBehaviour iGameCompleteMono;
+    private IGameCompletedPython igameCompletePython;
+
+    private void Awake() {
+        igameCompletePython = (IGameCompletedPython)iGameCompleteMono;
+    }
+
     public void ShowGameCompletePanel(GameCompleteData gameCompleteData)
     {
+        igameCompletePython.Unsubscribe();
+
         gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
         gameCompletePanel.Show(gameCompleteData);
         gameObject.SetActive(true);

@@ -497,7 +497,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameCompleteManager
   gameCompletePanel: {fileID: 3913634423990659069}
-  finalCalorie: {fileID: 0}
+  finalCalorie: {fileID: 2940575981442808830}
 --- !u!114 &5440958248030938943
 MonoBehaviour:
   m_ObjectHideFlags: 0

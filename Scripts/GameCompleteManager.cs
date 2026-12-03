@@ -2,21 +2,21 @@ using ArcadeLX.CaloriesPanel;
 using PaymentManagement;
 using UnityEngine;
 
-public class GameCompleteManager : MonoBehaviour
-{
+public class GameCompleteManager : MonoBehaviour {
     [SerializeField] GameCompletePanel gameCompletePanel;
     [SerializeField] FinalCalorieReceiver finalCalorie;
 
     [SerializeField] private MonoBehaviour iGameCompleteMono;
     private IGameCompletedPython igameCompletePython;
 
-    private void Awake() {
-        igameCompletePython = (IGameCompletedPython)iGameCompleteMono;
-    }
+    public void ShowGameCompletePanel(GameCompleteData gameCompleteData) {
+        igameCompletePython = iGameCompleteMono.GetComponent<IGameCompletedPython>();
 
-    public void ShowGameCompletePanel(GameCompleteData gameCompleteData)
-    {
-        igameCompletePython.Unsubscribe();
+        if (igameCompletePython == null) {
+            Debug.LogWarning("Proivde IGameCompletePython reference");
+        } else {
+            igameCompletePython.Unsubscribe();
+        }
 
         gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
         gameCompletePanel.Show(gameCompleteData);
@@ -39,12 +39,12 @@ public class GameCompleteManager : MonoBehaviour
 //         };
 
 
-    // public void UpdateUI()
-    // {
-    //     gameCompleteData.score1 = GameManager.Instance.GetPlayerPosition();
-    //     gameCompleteData.caloriesBurned = FitnessStats.Instance.GetTotalCalories();
-    //     gameCompleteData.score2 = GameManager.Instance.totalDistance;
-    //     gameCompleteData.fitnessLevel = FitnessStats.Instance.GetFitnessScoreNormalized();
+// public void UpdateUI()
+// {
+//     gameCompleteData.score1 = GameManager.Instance.GetPlayerPosition();
+//     gameCompleteData.caloriesBurned = FitnessStats.Instance.GetTotalCalories();
+//     gameCompleteData.score2 = GameManager.Instance.totalDistance;
+//     gameCompleteData.fitnessLevel = FitnessStats.Instance.GetFitnessScoreNormalized();
 
-    //     gameCompleteManager.ShowGameCompletePanel(gameCompleteData);
-    // }
+//     gameCompleteManager.ShowGameCompletePanel(gameCompleteData);
+// }

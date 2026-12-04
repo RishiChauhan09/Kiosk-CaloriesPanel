@@ -40,39 +40,19 @@ public class GameCompleteManager : MonoBehaviour {
     /// Awake is called when the script instance is being loaded.
     /// </summary>
     public void ShowGameCompletePanel(GameCompleteData gameCompleteData) {
-        
         gameCompleteData.calorieLable = "Calories*";
-
-        DelayedShowGamePanel(gameCompleteData);
-
-        //StartCoroutine(DelayedShowGamePanel(gameCompleteData));
+        CoroutineRunner.Run(DelayedShowGamePanel(gameCompleteData));
     }
 
-    //private IEnumerator DelayedShowGamePanel(GameCompleteData gameCompleteData) {
-    //    yield return new WaitForSeconds(.57f);
+    private IEnumerator DelayedShowGamePanel(GameCompleteData gameCompleteData) {
+        yield return new WaitForSeconds(0.57f);
 
-    //    gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
-
-    //    float currentTime = Time.time;
-    //    float totalTime = currentTime - StartingTimer;
-
-    //    gameCompleteData.fitnessLevel = CalculateFitnessLevel(GetMinMax(currentMode), gameCompleteData.caloriesBurned, totalTime);
-
-    //    gameCompletePanel.Show(gameCompleteData);
-    //}
-
-    private async void DelayedShowGamePanel(GameCompleteData gameCompleteData) {
-        await Task.Delay(Mathf.RoundToInt(.57f * 1000));
-
-        gameObject.SetActive(true); // Must be active before starting a coroutine
+        gameObject.SetActive(true); // Safe to activate right when you need it
 
         gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
-
-        float currentTime = Time.time;
-        float totalTime = currentTime - StartingTimer;
+        float totalTime = Time.time - StartingTimer;
 
         gameCompleteData.fitnessLevel = CalculateFitnessLevel(GetMinMax(currentMode), gameCompleteData.caloriesBurned, totalTime);
-
         gameCompletePanel.Show(gameCompleteData);
     }
 
@@ -115,7 +95,7 @@ public class GameCompleteManager : MonoBehaviour {
         }
 
         return new Vector2(min, max);
-    } 
+    }
 
     float CalculateFitnessLevel(Vector2 minMax, float calories, float totalTime) {
         float minVal = minMax.x;

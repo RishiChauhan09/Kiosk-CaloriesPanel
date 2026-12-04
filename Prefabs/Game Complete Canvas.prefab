@@ -543,7 +543,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79987aa934f87704eba84f1568a3f3fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kiosk.GameCompleteScreen::FinalCalorieReceiver
-  port: 8002
+  port: 8003
+  pythonIp: 127.0.0.1
+  pythonCommandPort: 8000
+  targetMode: 7
 --- !u!1 &1187647085129736575
 GameObject:
   m_ObjectHideFlags: 0

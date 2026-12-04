@@ -1,4 +1,3 @@
-using ArcadeLX.CaloriesPanel;
 using PaymentManagement;
 using UnityEngine;
 using System.Collections;
@@ -7,29 +6,17 @@ public class GameCompleteManager : MonoBehaviour {
     [SerializeField] GameCompletePanel gameCompletePanel;
     [SerializeField] FinalCalorieReceiver finalCalorie;
 
-    [SerializeField] private MonoBehaviour iGameCompleteMono;
-    private IGameCompletedPython igameCompletePython;
-
     /// <summary>
     /// Awake is called when the script instance is being loaded.
     /// </summary>
-    private void Awake() {
-        igameCompletePython = iGameCompleteMono.GetComponent<IGameCompletedPython>();
-
-        if (igameCompletePython == null) {
-            Debug.LogWarning("Proivde IGameCompletePython reference");
-        }
-
-        igameCompletePython.Unsubscribe();
-    }
-
     public void ShowGameCompletePanel(GameCompleteData gameCompleteData) {
         gameObject.SetActive(true); // Must be active before starting a coroutine
+        transform.localScale = Vector3.zero;
         StartCoroutine(DelayedShowGamePanel(gameCompleteData));
     }
 
     private IEnumerator DelayedShowGamePanel(GameCompleteData gameCompleteData) {
-        yield return new WaitForSeconds(.55f);
+        yield return new WaitForSeconds(.57f);
 
         gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
         gameCompletePanel.Show(gameCompleteData);

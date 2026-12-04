@@ -28,7 +28,7 @@ public class FinalCalorieReceiver : MonoBehaviour {
     private bool hasNewData = false;
     private int fallbackMode = 9;
 
-    private void Start() {
+    public void InitializeFinalCalorieReciever() {
         Unsubscribe();
         // Automatically connect on start, or remove this line if you only want manual control
         Subscribe();

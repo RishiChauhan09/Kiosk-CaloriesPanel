@@ -41,6 +41,10 @@ public class GameCompleteManager : MonoBehaviour {
     /// </summary>
     public void ShowGameCompletePanel(GameCompleteData gameCompleteData) {
         gameCompleteData.calorieLable = "Calories*";
+
+        // initializing this before bcoz we want to unsub and sub and then wait
+        finalCalorie.InitializeFinalCalorieReciever();
+
         CoroutineRunner.Run(DelayedShowGamePanel(gameCompleteData));
     }
 
@@ -48,6 +52,7 @@ public class GameCompleteManager : MonoBehaviour {
         yield return new WaitForSeconds(0.57f);
 
         gameObject.SetActive(true); // Safe to activate right when you need it
+        UnityEngine.Debug.Log("Showing game complete panel");
 
         gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
         float totalTime = Time.time - StartingTimer;

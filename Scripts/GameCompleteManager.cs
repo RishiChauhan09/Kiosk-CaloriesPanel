@@ -2,6 +2,7 @@ using PaymentManagement;
 using UnityEngine;
 using System.Collections;
 using Codice.Client.BaseCommands;
+using System.Threading.Tasks;
 
 public class GameCompleteManager : MonoBehaviour {
     [SerializeField] GameCompletePanel gameCompletePanel;
@@ -39,14 +40,31 @@ public class GameCompleteManager : MonoBehaviour {
     /// Awake is called when the script instance is being loaded.
     /// </summary>
     public void ShowGameCompletePanel(GameCompleteData gameCompleteData) {
-        gameObject.SetActive(true); // Must be active before starting a coroutine
-        transform.localScale = Vector3.zero;
+        
         gameCompleteData.calorieLable = "Calories*";
-        StartCoroutine(DelayedShowGamePanel(gameCompleteData));
+
+        DelayedShowGamePanel(gameCompleteData);
+
+        //StartCoroutine(DelayedShowGamePanel(gameCompleteData));
     }
 
-    private IEnumerator DelayedShowGamePanel(GameCompleteData gameCompleteData) {
-        yield return new WaitForSeconds(.57f);
+    //private IEnumerator DelayedShowGamePanel(GameCompleteData gameCompleteData) {
+    //    yield return new WaitForSeconds(.57f);
+
+    //    gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
+
+    //    float currentTime = Time.time;
+    //    float totalTime = currentTime - StartingTimer;
+
+    //    gameCompleteData.fitnessLevel = CalculateFitnessLevel(GetMinMax(currentMode), gameCompleteData.caloriesBurned, totalTime);
+
+    //    gameCompletePanel.Show(gameCompleteData);
+    //}
+
+    private async void DelayedShowGamePanel(GameCompleteData gameCompleteData) {
+        await Task.Delay(Mathf.RoundToInt(.57f * 1000));
+
+        gameObject.SetActive(true); // Must be active before starting a coroutine
 
         gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
 

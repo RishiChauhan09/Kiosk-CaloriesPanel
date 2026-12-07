@@ -415,7 +415,7 @@ RectTransform:
   - {fileID: 7242542659116231560}
   - {fileID: 121256344630344528}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 6.723, y: -28.134, z: -1.686}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}

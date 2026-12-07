@@ -3,7 +3,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using UnityEngine;
-using TMPro;
 
 public class FinalCalorieReceiver : MonoBehaviour {
     public int port = 8001;
@@ -15,8 +14,6 @@ public class FinalCalorieReceiver : MonoBehaviour {
     [Tooltip("Port where Python listens for Mode switch commands (main.py UDP_RECV_PORT = 8000).")]
     public int pythonCommandPort = 8000;
 
-    [Tooltip("Mode index for Swimming (Mode 7 in Python MODE_FACTORIES).")]
-    public byte targetMode = 7;
 
     [Header("Network Configuration")]
     [Tooltip("Must match UDP_Game_Port (8002) in your Python script.")]
@@ -24,8 +21,7 @@ public class FinalCalorieReceiver : MonoBehaviour {
     private UdpClient udpClient;
     private Thread receiveThread;
     private volatile bool isRunning = false;
-    private int finalCalories = -1;
-    private bool hasNewData = false;
+    private int finalCalories = 0;
     private int fallbackMode = 9;
 
     public void InitializeFinalCalorieReciever() {
@@ -56,9 +52,9 @@ public class FinalCalorieReceiver : MonoBehaviour {
     }
 
     public void Unsubscribe() {
-        // if (!isRu/nning) return;
+        // if (!isRunning) return;
 
-        // isRunning = false;
+        //isRunning = false;
 
         // Closing the UdpClient forces the blocking udpClient.Receive() call to throw a SocketException and exit the loop cleanly
         if (udpClient != null) {
@@ -102,7 +98,6 @@ public class FinalCalorieReceiver : MonoBehaviour {
                     if (header == 777) {
                         finalCalories = BitConverter.ToInt32(data, 4);
                         Debug.Log($"<color=cyan>[Calorie Receiver] Caught final packet! Calories: {finalCalories}</color>");
-                        hasNewData = true;
                     }
                 }
             }
@@ -125,7 +120,7 @@ public class FinalCalorieReceiver : MonoBehaviour {
     }
 
     private void OnDestroy() {
-        // Unsubscribe();
+         Unsubscribe();
     }
     public void SendModeCommand(byte modeId) {
         try {

@@ -1,8 +1,6 @@
 using PaymentManagement;
 using UnityEngine;
 using System.Collections;
-using Codice.Client.BaseCommands;
-using System.Threading.Tasks;
 
 public class GameCompleteManager : MonoBehaviour {
     [SerializeField] GameCompletePanel gameCompletePanel;

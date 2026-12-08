@@ -1,10 +1,29 @@
 using PaymentManagement;
 using UnityEngine;
-using System.Collections;
+using System.Collections.Generic;
+using UnityEngine.UI;
+using DG.Tweening;
 
 public class GameCompleteManager : MonoBehaviour {
     [SerializeField] GameCompletePanel gameCompletePanel;
     [SerializeField] FinalCalorieReceiver finalCalorie;
+    [SerializeField] private Image gameFinishInfoImage;
+    
+    public enum GameFinishType {
+        OutOfHealth,
+        OutOfTime,
+        OutOfBoost,
+        Extra1,
+        Extra2
+    }
+
+    [System.Serializable]
+    private class GameFinishInfo {
+        public GameFinishType gameFinishType;
+        public Sprite sprite;
+    }
+
+    [SerializeField] private List<GameFinishInfo> gameFinishInfos;
 
     public enum Modes {
         leftRightUDP,
@@ -37,26 +56,40 @@ public class GameCompleteManager : MonoBehaviour {
     /// <summary>
     /// Awake is called when the script instance is being loaded.
     /// </summary>
-    public void ShowGameCompletePanel(GameCompleteData gameCompleteData) {
+    public void ShowGameCompletePanel(GameCompleteData gameCompleteData, GameFinishType gameFinishType) {
         gameCompleteData.calorieLable = "Calories*";
 
         // initializing this before bcoz we want to unsub and sub and then wait
         finalCalorie.InitializeFinalCalorieReciever();
 
-        CoroutineRunner.Run(DelayedShowGamePanel(gameCompleteData));
-    }
+        Sprite gameOverInfoSprite = null;
 
-    private IEnumerator DelayedShowGamePanel(GameCompleteData gameCompleteData) {
-        yield return new WaitForSeconds(0.57f);
+        foreach (GameFinishInfo finishInfo in gameFinishInfos) {
+            if(gameFinishType == finishInfo.gameFinishType) {
+                gameOverInfoSprite = finishInfo.sprite;
+                break;
+            }
+        }
 
-        gameObject.SetActive(true); // Safe to activate right when you need it
-        UnityEngine.Debug.Log("Showing game complete panel");
+        gameFinishInfoImage.sprite = gameOverInfoSprite;
+        gameFinishInfoImage.gameObject.SetActive(true);
 
-        gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
-        float totalTime = Time.time - StartingTimer;
+        gameObject.SetActive(true);
 
-        gameCompleteData.fitnessLevel = CalculateFitnessLevel(GetMinMax(currentMode), gameCompleteData.caloriesBurned, totalTime);
-        gameCompletePanel.Show(gameCompleteData);
+        Sequence seq = DOTween.Sequence();
+
+        seq.Append(gameFinishInfoImage.rectTransform.SlideInUI(Vector2.left));
+        seq.AppendInterval(1f);
+        seq.Append(gameFinishInfoImage.rectTransform.SlideOutUI(Vector2.left));
+        seq.AppendCallback(() => {
+            gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
+            float totalTime = Time.time - StartingTimer;
+
+            gameCompleteData.fitnessLevel = CalculateFitnessLevel(GetMinMax(currentMode), gameCompleteData.caloriesBurned, totalTime);
+
+            gameCompletePanel.Show(gameCompleteData);
+            gameCompletePanel.gameObject.SetActive(true);
+        });
     }
 
     Vector2 GetMinMax(Modes modes) {

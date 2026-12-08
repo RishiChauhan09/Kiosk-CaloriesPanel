@@ -78,7 +78,7 @@ namespace PaymentManagement
                 score2 = scorePoints,
                 fitnessLevel = level,
                 fitnessRating = fitnessRating,   // 1-10, picks the remark tier
-            });
+            }, GameCompleteManager.GameFinishType.OutOfHealth);
 
             // Debug.Log($"[PanelTester] Reveal → rank {rank}, {caloriesBurned} kcal, " +
             //           $"{scorePoints} pts, fitness {fitnessRating}/10 ({level:0.00}).");

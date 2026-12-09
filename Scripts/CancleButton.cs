@@ -15,22 +15,22 @@ public class CancleButton : MonoBehaviour, IHoverInteractable
 
     public void OnHoverActivated()
     {
-        Debug.Log("Executed!");
+        //Debug.Log("Executed!");
         serverResuestManager.RequestCancelPayment();
     }
 
     public void OnHoverEnter()
     {
-        Debug.Log("Enter!");
+        //Debug.Log("Enter!");
     }
 
     public void OnHoverExit()
     {
-        Debug.Log("Exit!");
+        //Debug.Log("Exit!");
     }
 
     public void OnHoverProgress(float normalizedProgress)
     {
-        Debug.Log("Progress Value : " + normalizedProgress);
+        //Debug.Log("Progress Value : " + normalizedProgress);
     }
 }

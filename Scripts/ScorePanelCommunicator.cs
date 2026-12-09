@@ -5,8 +5,7 @@ using System.Threading;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class ScorePanelCommunicator : MonoBehaviour
-{   
+public class ScorePanelCommunicator : MonoBehaviour {
     [SerializeField] CursorPointer cursorPointer;
     [Space]
 
@@ -43,8 +42,7 @@ public class ScorePanelCommunicator : MonoBehaviour
     public UnityEvent<int> onVisionStatusChanged;
 
     [Serializable]
-    public class WristPayload
-    {
+    public class WristPayload {
         public float rx = 0.5f;
         public float ry = 0.5f;
         public float lx = 0.5f;
@@ -75,20 +73,17 @@ public class ScorePanelCommunicator : MonoBehaviour
     private bool hasLoggedFirstPacket;
     private float lastPacketLogTime;
 
-    private void Start()
-    {
+    private void Start() {
         Subscribe();
     }
 
-    private void Update()
-    {
+    private void Update() {
         bool newData;
         float rx, ry, lx, ly;
         byte status;
         string endpoint;
 
-        lock (lockObject)
-        {
+        lock (lockObject) {
             newData = hasNewData;
             rx = sharedRx;
             ry = sharedRy;
@@ -105,23 +100,20 @@ public class ScorePanelCommunicator : MonoBehaviour
         HasReceivedPacket = true;
         LatestStatus = status;
 
-        if (!hasLoggedConnection)
-        {
+        if (!hasLoggedConnection) {
             hasLoggedConnection = true;
             Debug.Log($"[UDP Catalogue] Receiving Python packets from {endpoint} on local port {port}.");
         }
 
-        if (!hasLoggedFirstPacket)
-        {
-            hasLoggedFirstPacket = true;
-            // Debug.Log($"[UDP Catalogue] First packet decoded: status={status}, " +
-            //           $"R=({rx:F3},{ry:F3}), L=({lx:F3},{ly:F3}).");
+        //if (!hasLoggedFirstPacket) {
+        //    hasLoggedFirstPacket = true;
+        //    // Debug.Log($"[UDP Catalogue] First packet decoded: status={status}, " +
+        //    //           $"R=({rx:F3},{ry:F3}), L=({lx:F3},{ly:F3}).");
 
-            cursorPointer.TakeInput(rx,ry);
-        }
+        //}
+        cursorPointer.TakeInput(rx, ry);
 
-        switch (status)
-        {
+        switch (status) {
             case StatusLostWarning:
                 // Python sends this repeatedly during its 5-second grace window.
                 EnterAbandonedState(404, "Python reports that player tracking was lost.");
@@ -133,8 +125,7 @@ public class ScorePanelCommunicator : MonoBehaviour
                 return;
 
             case StatusTrackingOk:
-                if (IsAbandoned)
-                {
+                if (IsAbandoned) {
                     IsAbandoned = false;
                     LatestErrorCode = 0;
                     onPlayerReturned?.Invoke();
@@ -151,8 +142,7 @@ public class ScorePanelCommunicator : MonoBehaviour
                 LatestData.ly = Mathf.Clamp01(ly);
 
                 // Rate-limited diagnostic output to avoid flooding the Unity Console.
-                if (Time.unscaledTime - lastPacketLogTime >= 1.0f)
-                {
+                if (Time.unscaledTime - lastPacketLogTime >= 1.0f) {
                     lastPacketLogTime = Time.unscaledTime;
                     Debug.Log($"[UDP Catalogue] status=1 | R: ({LatestData.rx:F3}, {LatestData.ry:F3}) " +
                               $"| L: ({LatestData.lx:F3}, {LatestData.ly:F3})");
@@ -165,8 +155,7 @@ public class ScorePanelCommunicator : MonoBehaviour
         }
     }
 
-    private void EnterAbandonedState(int errorCode, string message)
-    {
+    private void EnterAbandonedState(int errorCode, string message) {
         LatestErrorCode = errorCode;
 
         if (IsAbandoned)
@@ -178,55 +167,44 @@ public class ScorePanelCommunicator : MonoBehaviour
         Debug.LogWarning($"[UDP Catalogue] {message}");
     }
 
-    public void Subscribe()
-    {
+    public void Subscribe() {
         Subscribe(targetMode);
     }
 
-    public void Subscribe(byte modeId)
-    {
+    public void Subscribe(byte modeId) {
         StartReceiver();
         SendModeCommand(modeId);
     }
 
-    public void Unsubscribe()
-    {
+    public void Unsubscribe() {
         Unsubscribe(fallbackMode);
     }
 
-    public void Unsubscribe(byte fallbackModeId)
-    {
+    public void Unsubscribe(byte fallbackModeId) {
         if (fallbackModeId > 0)
             SendModeCommand(fallbackModeId);
 
         StopReceiver();
     }
 
-    public void SendModeCommand(byte modeId)
-    {
-        try
-        {
-            using (UdpClient client = new UdpClient())
-            {
+    public void SendModeCommand(byte modeId) {
+        try {
+            using (UdpClient client = new UdpClient()) {
                 byte[] commandData = { modeId };
                 client.Send(commandData, commandData.Length, pythonIp, pythonCommandPort);
                 Debug.Log($"[UDP Mode Command] Sent mode {modeId} to {pythonIp}:{pythonCommandPort}.");
             }
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Debug.LogError($"[UDP Mode Command] Failed to send mode {modeId}: {ex.Message}");
         }
     }
 
-    private void StartReceiver()
-    {
+    private void StartReceiver() {
         if (receiveThread != null && receiveThread.IsAlive)
             return;
 
         isRunning = true;
-        receiveThread = new Thread(ReceiveDataLoop)
-        {
+        receiveThread = new Thread(ReceiveDataLoop) {
             IsBackground = true,
             Name = "PythonCatalogueUdpReceiver"
         };
@@ -234,16 +212,12 @@ public class ScorePanelCommunicator : MonoBehaviour
         Debug.Log($"[UDP Catalogue] Starting UDP receiver on port {port}...");
     }
 
-    private void StopReceiver()
-    {
+    private void StopReceiver() {
         isRunning = false;
 
-        try
-        {
+        try {
             udpClient?.Close();
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             Debug.LogWarning($"[UDP Catalogue] Socket close warning: {ex.Message}");
         }
 
@@ -256,12 +230,10 @@ public class ScorePanelCommunicator : MonoBehaviour
         Debug.Log($"[UDP Catalogue] Receiver stopped; port {port} released.");
     }
 
-    private void ReceiveDataLoop()
-    {
+    private void ReceiveDataLoop() {
         UdpClient localClient = null;
 
-        try
-        {
+        try {
             localClient = new UdpClient();
             localClient.Client.SetSocketOption(
                 SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
@@ -270,12 +242,10 @@ public class ScorePanelCommunicator : MonoBehaviour
 
             IPEndPoint remoteEndPoint = new IPEndPoint(IPAddress.Any, 0);
 
-            while (isRunning)
-            {
+            while (isRunning) {
                 byte[] bytes = localClient.Receive(ref remoteEndPoint);
 
-                if (bytes == null || bytes.Length != ExpectedPacketSize)
-                {
+                if (bytes == null || bytes.Length != ExpectedPacketSize) {
                     // Reject malformed packets rather than silently decoding wrong offsets.
                     continue;
                 }
@@ -290,8 +260,7 @@ public class ScorePanelCommunicator : MonoBehaviour
                 if (!IsFinite(rx) || !IsFinite(ry) || !IsFinite(lx) || !IsFinite(ly))
                     continue;
 
-                lock (lockObject)
-                {
+                lock (lockObject) {
                     sharedStatus = status;
                     sharedRx = rx;
                     sharedRy = ry;
@@ -301,32 +270,23 @@ public class ScorePanelCommunicator : MonoBehaviour
                     hasNewData = true;
                 }
             }
-        }
-        catch (ObjectDisposedException)
-        {
+        } catch (ObjectDisposedException) {
             // Expected when the receiver is stopped.
-        }
-        catch (SocketException)
-        {
+        } catch (SocketException) {
             // Closing the socket during shutdown can interrupt Receive().
             if (isRunning)
                 Debug.LogWarning("[UDP Catalogue] Socket stopped unexpectedly. Check port conflicts.");
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             if (isRunning)
                 Debug.LogError($"[UDP Catalogue] Receiver exception: {ex.Message}");
-        }
-        finally
-        {
+        } finally {
             localClient?.Close();
             if (ReferenceEquals(udpClient, localClient))
                 udpClient = null;
         }
     }
 
-    private static float ReadLittleEndianFloat(byte[] data, int offset)
-    {
+    private static float ReadLittleEndianFloat(byte[] data, int offset) {
         if (BitConverter.IsLittleEndian)
             return BitConverter.ToSingle(data, offset);
 
@@ -336,18 +296,15 @@ public class ScorePanelCommunicator : MonoBehaviour
         return BitConverter.ToSingle(temp, 0);
     }
 
-    private static bool IsFinite(float value)
-    {
+    private static bool IsFinite(float value) {
         return !float.IsNaN(value) && !float.IsInfinity(value);
     }
 
-    private void OnDisable()
-    {
+    private void OnDisable() {
         Unsubscribe();
     }
 
-    private void OnApplicationQuit()
-    {
+    private void OnApplicationQuit() {
         StopReceiver();
     }
 }

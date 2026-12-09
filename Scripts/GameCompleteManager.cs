@@ -79,13 +79,14 @@ public class GameCompleteManager : MonoBehaviour {
         Sequence seq = DOTween.Sequence();
 
         seq.Append(gameFinishInfoImage.rectTransform.SlideInUI(Vector2.left));
-        seq.AppendInterval(1f);
+        seq.AppendInterval(1.5f);
         seq.Append(gameFinishInfoImage.rectTransform.SlideOutUI(Vector2.left));
         seq.AppendCallback(() => {
             gameCompleteData.caloriesBurned = finalCalorie.ReceiveCalories();
             float totalTime = Time.time - StartingTimer;
 
             gameCompleteData.fitnessLevel = CalculateFitnessLevel(GetMinMax(currentMode), gameCompleteData.caloriesBurned, totalTime);
+            gameCompleteData.fitnessLevel = Mathf.Clamp(gameCompleteData.fitnessLevel, 0.1f, 1f);
 
             gameCompletePanel.Show(gameCompleteData);
             gameCompletePanel.gameObject.SetActive(true);

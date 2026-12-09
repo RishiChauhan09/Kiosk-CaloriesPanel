@@ -496,6 +496,7 @@ MonoBehaviour:
   gameCompletePanel: {fileID: 3913634423990659069}
   finalCalorie: {fileID: 2940575981442808830}
   gameFinishInfoImage: {fileID: 3175878271104464064}
+  showGameFinishInfoImage: 1
   gameFinishInfos: []
   brickBreakerRange: {x: 2.3, y: 7.9}
   fruitNinjaRange: {x: 2.4, y: 6.8}

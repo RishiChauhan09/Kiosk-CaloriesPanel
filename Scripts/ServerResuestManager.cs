@@ -157,6 +157,9 @@ namespace PaymentManagement
 
         async void OnPaymentCanceled()
         {
+            paymentPanelManager.OnPaymentSuccessfullyCanceled();
+            return;
+
             _cts = new CancellationTokenSource();
             try
             {

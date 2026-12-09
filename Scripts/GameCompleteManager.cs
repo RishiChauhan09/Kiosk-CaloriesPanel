@@ -46,9 +46,9 @@ public class GameCompleteManager : MonoBehaviour {
     [Header("Settings")]
     public Modes currentMode = Modes.leftRightUDP;
 
-
     public static float StartingTimer;
 
+    [RuntimeInitializeOnLoadMethod]
     public static void InitializeGameCompletedManager() {
         StartingTimer = Time.time;
     }

@@ -2,25 +2,22 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using TMPro;
 
-public class CursorPointer : MonoBehaviour
-{
+public class CursorPointer : MonoBehaviour {
     [Header("Cursor")]
     public RectTransform cursorRect;
     public RectTransform canvasRect;
     public GraphicRaycaster raycaster;
     public EventSystem eventSystem;
 
-    [Header("References")]
-    [SerializeField] private Animator animator;
-
     [Header("Hover Settings")]
     [SerializeField] private float hoverDuration = 3f;
-    [SerializeField] private Image myimg;
-    [SerializeField] private Sprite idleimg;
-    [SerializeField] private Sprite selectedimg;
-    [SerializeField] private GameObject GrillImg;
-    public Image handsliderfillimg;
+
+    [Header("Cursor References")]
+    [SerializeField] private Image innerFillImage;
+    [SerializeField] private RectTransform movingPointer;
+    [SerializeField] private TMP_Text fillPercentageText;
 
     [Header("Cursor Movement")]
     [SerializeField] private float cursorLerpSpeed = 15f;
@@ -37,26 +34,22 @@ public class CursorPointer : MonoBehaviour
     private PointerEventData pointerData;
     private readonly List<RaycastResult> raycastResults = new();
 
-    private void Awake()
-    {
+    private void Awake() {
         if (eventSystem == null)
             eventSystem = FindAnyObjectByType<EventSystem>();
-            
+
         pointerData = new PointerEventData(eventSystem);
     }
 
-    private void Update()
-    {
-        if (istesting)
-        {
+    private void Update() {
+        if (istesting) {
             Vector2 mousePos = new Vector2(Input.mousePosition.x / Screen.width, Input.mousePosition.y / Screen.height);
             TakeInput(mousePos.x, mousePos.y);
             return;
         }
     }
 
-    public void TakeInput(float x, float y)
-    {
+    public void TakeInput(float x, float y) {
         pointerData.position = new Vector2(
             Screen.width * x,
             Screen.height * y
@@ -65,8 +58,7 @@ public class CursorPointer : MonoBehaviour
         UpdateCursorPosition(new Vector2(x, y));
     }
 
-    void UpdateCursorPosition(Vector2 normalizedPos)
-    {
+    void UpdateCursorPosition(Vector2 normalizedPos) {
         Vector2 targetPosition = new Vector2(
             normalizedPos.x * canvasRect.rect.width - canvasRect.rect.width * 0.5f,
             normalizedPos.y * canvasRect.rect.height - canvasRect.rect.height * 0.5f
@@ -82,8 +74,7 @@ public class CursorPointer : MonoBehaviour
         UpdateDwell();
     }
 
-    private void UpdateHoverTarget()
-    {
+    private void UpdateHoverTarget() {
         raycastResults.Clear();
         raycaster.Raycast(pointerData, raycastResults);
 
@@ -91,8 +82,7 @@ public class CursorPointer : MonoBehaviour
             ? raycastResults[0].gameObject
             : null;
 
-        if (hitObject == currentHoverTarget)
-        {
+        if (hitObject == currentHoverTarget) {
             return;
         }
 
@@ -119,14 +109,12 @@ public class CursorPointer : MonoBehaviour
 
         currentInteractable = interactable;
         currentInteractable.OnHoverEnter();
-        Hovering();
+        OnHoverEnter();
     }
 
-    private void UpdateDwell()
-    {
+    private void UpdateDwell() {
         // No interactable object: reset timer
-        if (currentInteractable == null)
-        {
+        if (currentInteractable == null) {
             hoverTimer = 0f;
             return;
         }
@@ -138,59 +126,46 @@ public class CursorPointer : MonoBehaviour
 
         // Count hover time
         hoverTimer += Time.deltaTime;
+        OnHovering();
 
         float progress = Mathf.Clamp01(hoverTimer / hoverDuration);
         currentInteractable.OnHoverProgress(progress);
-        handsliderfillimg.fillAmount = progress;
 
         // Activate after 3 seconds
-        if (hoverTimer >= hoverDuration)
-        {
+        if (hoverTimer >= hoverDuration) {
             hasActivatedCurrent = true;
             currentInteractable.OnHoverActivated();
             Canceled();
         }
     }
 
-    public void Hovering()
-    {
-        if (animator != null)
-            animator.Play("GrabLoad");
+    public void OnHoverEnter() {
+        innerFillImage.gameObject.SetActive(true);
+        innerFillImage.fillAmount = 0;
     }
 
-    public void Selected()
-    {
-        if (myimg != null)
-            myimg.sprite = selectedimg;
+    private void OnHovering() {
+        innerFillImage.fillAmount = hoverTimer / hoverDuration;
+        fillPercentageText.text = Mathf.RoundToInt(innerFillImage.fillAmount * 100).ToString() + "%";
+
+        float width = innerFillImage.rectTransform.rect.width;
+        float pointerWidth = movingPointer.rect.width;
+
+        float minX = -width * 0.5f + pointerWidth * 0.5f;
+        float maxX = width * 0.5f - pointerWidth * 0.5f;
+
+        float xPosition = Mathf.Lerp(minX, maxX, innerFillImage.fillAmount);
+
+
+        movingPointer.anchoredPosition = new Vector2(xPosition, movingPointer.anchoredPosition.y);
     }
 
-    public void Canceled()
-    {
-        if (animator != null)
-            animator.Play("HandToNormal");
-
-        DisableGrill();
-
-        if (myimg != null)
-            myimg.sprite = idleimg;
+    public void Canceled() {
+        innerFillImage.gameObject.SetActive(false);
+        innerFillImage.fillAmount = 0;
     }
 
-    public void EnableGrill()
-    {
-        GrillImg.SetActive(true);
-        handsliderfillimg.gameObject.SetActive(true);
-        handsliderfillimg.fillAmount = 0f;
-    }
-
-    public void DisableGrill()
-    {
-        GrillImg.SetActive(false);
-        handsliderfillimg.gameObject.SetActive(false);
-        handsliderfillimg.fillAmount = 0f;
-    }
-
-    public void SetActiveCanvas(RectTransform newCanvasRect, GraphicRaycaster newRaycaster)
-    {
+    public void SetActiveCanvas(RectTransform newCanvasRect, GraphicRaycaster newRaycaster) {
         canvasRect = newCanvasRect;
         raycaster = newRaycaster;
 

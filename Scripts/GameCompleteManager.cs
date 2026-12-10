@@ -65,9 +65,12 @@ public class GameCompleteManager : MonoBehaviour {
 
         Sprite gameOverInfoSprite = null;
 
+        bool gotSprite = false;
+
         foreach (GameFinishInfo finishInfo in gameFinishInfos) {
             if(gameFinishType == finishInfo.gameFinishType) {
                 gameOverInfoSprite = finishInfo.sprite;
+                gotSprite = true;
                 break;
             }
         }
@@ -79,7 +82,7 @@ public class GameCompleteManager : MonoBehaviour {
 
         Sequence seq = DOTween.Sequence();
 
-        if (showGameFinishInfoImage) {
+        if (showGameFinishInfoImage && gotSprite) {
             seq.Append(gameFinishInfoImage.rectTransform.SlideInUI(Vector2.left));
             seq.AppendInterval(1.5f);
             seq.Append(gameFinishInfoImage.rectTransform.SlideOutUI(Vector2.left));

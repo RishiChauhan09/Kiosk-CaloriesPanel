@@ -94,6 +94,9 @@ public class ScorePanelCommunicator : MonoBehaviour {
             hasNewData = false;
         }
 
+        // keeping this here bcoz making sure that the time should be updated every frame in hand cursor
+        cursorPointer.TakeInput(rx, ry);
+
         if (!newData)
             return;
 
@@ -111,7 +114,6 @@ public class ScorePanelCommunicator : MonoBehaviour {
         //    //           $"R=({rx:F3},{ry:F3}), L=({lx:F3},{ly:F3}).");
 
         //}
-        cursorPointer.TakeInput(rx, ry);
 
         switch (status) {
             case StatusLostWarning:
